@@ -2,11 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Handmade Sun Catchers | Cyan Dream Creations</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Cyan Dream Creations | Oracle &amp; Handmade Sun Catchers</title>
     <meta
       name="description"
-      content="Handmade sun catchers created to bring color, wonder, and intention into your space."
+      content="Explore the Four Houses, draw a card from the Cyan Dream Oracle, or shop handmade crystal sun catchers."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#050b18" />
@@ -19,10 +19,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.cyandreamcreations.com/" />
     <meta property="og:site_name" content="Cyan Dream Creations" />
-    <meta property="og:title" content="Handmade Sun Catchers | Cyan Dream Creations" />
+    <meta property="og:title" content="Cyan Dream Creations | Oracle &amp; Handmade Sun Catchers" />
     <meta
       property="og:description"
-      content="Handmade sun catchers created to bring color, wonder, and intention into your space."
+      content="Explore the Four Houses, draw a card from the Cyan Dream Oracle, or shop handmade crystal sun catchers."
     />
     <meta property="og:image" content="https://www.cyandreamcreations.com/og-image.jpg" />
     <meta property="og:image:secure_url" content="https://www.cyandreamcreations.com/og-image.jpg" />
@@ -33,10 +33,10 @@
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Handmade Sun Catchers | Cyan Dream Creations" />
+    <meta name="twitter:title" content="Cyan Dream Creations | Oracle &amp; Handmade Sun Catchers" />
     <meta
       name="twitter:description"
-      content="Handmade sun catchers created to bring color, wonder, and intention into your space."
+      content="Explore the Four Houses, draw a card from the Cyan Dream Oracle, or shop handmade crystal sun catchers."
     />
     <meta name="twitter:image" content="https://www.cyandreamcreations.com/og-image.jpg" />
     <meta name="twitter:image:alt" content="A handmade Cyan Dream sun catcher glowing in a moonlit window" />
@@ -52,7 +52,7 @@
             "url": "https://www.cyandreamcreations.com/",
             "logo": "https://www.cyandreamcreations.com/apple-touch-icon.png",
             "image": "https://www.cyandreamcreations.com/og-image.jpg",
-            "description": "Handmade sun catchers created to bring color, wonder, and intention into your space.",
+            "description": "Explore the Four Houses, draw a card from the Cyan Dream Oracle, or shop handmade crystal sun catchers.",
             "sameAs": [
               "https://www.facebook.com/profile.php?id=61574566704708",
               "https://www.etsy.com/shop/CyanDreamCreations",
@@ -71,9 +71,78 @@
         ]
       }
     </script>
+    <link rel="stylesheet" href="/src/entrance/entrance.css" />
+    <link rel="stylesheet" href="/src/entrance/houses.css" />
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+  <body data-state="doors">
+  <main>
+    <div class="stage" aria-hidden="true">
+      <div class="view">
+        <video id="film" src="/entrance/cyanDreamDoors_final.mp4" poster="/entrance/doors.jpg" preload="metadata" playsinline disablepictureinpicture></video>
+        <div class="poster"></div>
+        <div class="light"></div>
+      </div>
+      <div class="shadow"></div>
+    </div>
+    <header>
+      <button id="sound" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m5-16v20m5-15v10m5-8v6"/><path class="slash" d="M2 2l20 20"/></svg>
+        <span>Sound on</span>
+      </button>
+      <button id="again" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>
+        <span>Back to doors</span>
+      </button>
+      <a class="shop" href="/shop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.5h15l1.5 14H3zM8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg>
+        Shop the Collection
+      </a>
+    </header>
+    <section id="arrival" aria-label="Cyan Dream Creations">
+      <h1>Cyan <em>Dream</em><small>Creations</small></h1>
+      <button class="invitation" id="enter">Enter the Oracle <svg viewBox="0 0 26 20" aria-hidden="true"><path d="M1 10h23m-8-8 8 8-8 8"/></svg></button>
+    </section>
+    <div id="transport">
+      <button id="pause" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3v14M13 3v14"/></svg>Pause</button>
+      <button id="skip">Skip intro <svg viewBox="0 0 22 20" aria-hidden="true"><path d="m4 4 6 6-6 6m8-12 6 6-6 6"/></svg></button>
+    </div>
+    <section id="realm" hidden aria-label="Explore the Four Houses">
+      <div id="lake">
+        <div id="panorama">
+          <img id="land" src="/entrance/lake.png" alt="" draggable="false">
+          <canvas id="air" aria-hidden="true"></canvas>
+          <nav id="gates" aria-label="House entrances"></nav>
+        </div>
+      </div>
+      <div id="welcome">
+        <h1 id="title" tabindex="-1">The Four Houses</h1>
+        <p>Choose a doorway to explore.</p>
+      </div>
+      <div id="steps" hidden>
+        <button id="prev" aria-label="Previous house"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M25 10H2m8-8-8 8 8 8"/></svg></button>
+        <button id="next" aria-label="Next house"><svg viewBox="0 0 26 20" aria-hidden="true"><path d="M1 10h23m-8-8 8 8-8 8"/></svg></button>
+      </div>
+      <section id="inside" hidden>
+        <h1 id="houseName" tabindex="-1"></h1>
+        <p id="reflection"></p>
+        <button class="invitation" id="draw">Draw a card</button>
+      </section>
+      <section id="reading" hidden>
+        <img id="face" alt="">
+        <div>
+          <p id="origin"></p>
+          <h1 id="cardName" tabindex="-1"></h1>
+          <p id="message"></p>
+          <p id="question"></p>
+          <button id="leave" class="invitation">Explore the other Houses</button>
+        </div>
+      </section>
+      <div id="foot">
+        <button id="motion" aria-pressed="false">Pause motion</button>
+        <a id="read" href="/oracle">Full Oracle reading <svg viewBox="0 0 26 20" aria-hidden="true"><path d="M1 10h23m-8-8 8 8-8 8"/></svg></a>
+      </div>
+    </section>
+  </main>
+    <script type="module" src="/src/entrance/start.js"></script>
   </body>
 </html>

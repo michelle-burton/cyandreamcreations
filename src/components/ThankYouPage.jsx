@@ -32,10 +32,10 @@ function ThankYouPage() {
           <div className="thank-you-note">
             <h2>Need to correct your shipping address?</h2>
             <p>Please contact us as soon as possible, before the package is placed in the mail.</p>
-            <a href="/#contact">Contact Cyan Dream</a>
+            <a href="/shop#contact">Contact Cyan Dream</a>
           </div>
 
-          <a className="dream-button" href="/#shop">
+          <a className="dream-button" href="/shop#shop">
             <span aria-hidden="true">✦</span>
             Return to the Shop
             <span aria-hidden="true">✦</span>

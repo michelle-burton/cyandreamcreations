@@ -6,7 +6,7 @@ function HomePathways() {
   return (
     <section className="home-pathways" aria-label="Explore the Cyan Dream Oracle">
       <div className="container-xl">
-        <a className="oracle-home-banner" href="/oracle" aria-label="Explore the Cyan Dream Oracle">
+        <a className="oracle-home-banner" href="/" aria-label="Explore the Cyan Dream Oracle">
           <img className="oracle-banner-scene" src={oracleBannerScene} alt="" aria-hidden="true" />
           <span className="oracle-banner-mobile-art" aria-hidden="true">
             <img className="oracle-banner-left" src={oracleBannerLeft} alt="" />

@@ -1,119 +1,159 @@
 import { useEffect, useRef, useState } from 'react'
-import source from '../assets/oracle/source.md?raw'
-import sun from '../assets/oracle/house-sun-400.png'
-import moon from '../assets/oracle/house-moon-400.png'
-import creation from '../assets/oracle/house-creation-400.png'
-import voidMark from '../assets/oracle/house-void-400.png'
-const cardArt = import.meta.glob('../assets/site-ornaments/*-OracleCard_Web.png', { eager: true, query: '?url', import: 'default' })
-const cardArtByNumeral = Object.fromEntries(Object.entries(cardArt).map(([path, url]) => [path.match(/\/(\d{2})-/)?.[1], url]))
+import { cards } from './oracleDeck.js'
 import './OraclePage.css'
-import './OracleEntrance.css'
-import './OracleDraw.css'
 
-const houses = [
-  { name: 'Sun', word: 'Illuminate', symbol: '☀️', mark: sun, color: '#e8c57a', question: 'What light is mine to give?' },
-  { name: 'Moon', word: 'Reflect', symbol: '🌙', mark: moon, color: '#7fe9f5', question: 'Who am I becoming?' },
-  { name: 'Creation', word: 'Become', symbol: '🌀', mark: creation, color: '#c7a5ed', question: 'What wants to exist?' },
-  { name: 'Void', word: 'Dream', symbol: '🌌', mark: voidMark, color: '#aaa5ef', question: 'What is waiting to emerge?' },
-]
-const cards = [...source.matchAll(/^### ([0IVX]+) · (.*?) — (.*?)\n([\s\S]*?)(?=\n### |\n---)/gm)].map((match) => {
-  const fields = Object.fromEntries([...match[4].matchAll(/^- \*\*(\w+):\*\* (.*)$/gm)].map((field) => [field[1].toLowerCase(), field[2]]))
-  const padded = match[1] === '0' ? '00' : String(['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'].indexOf(match[1]) + 1).padStart(2, '0')
-  return { numeral: match[1], name: match[2], art: cardArtByNumeral[padded], house: houses.filter((house) => match[3].includes(house.symbol)), ...fields }
-})
-const rituals = [
-  ['A small eclipse', 'Let your shoulders soften. Take three gentle breaths, at your own pace. With each exhale, let the day grow a little quieter. Silently offer: “I am here. I am listening.”'],
-  ['Return to still water', 'Rest your hands where they feel at ease. Imagine the surface of a dark lake becoming still. Let one question rise, without reaching for its answer.'],
-  ['The first spark', 'Bring your attention to the warmth of your palms. Take a quiet breath. Make a little room for the possibility you have not yet named.'],
-  ['A doorway of light', 'Unclench your jaw. Feel the ground beneath you. Imagine setting the weight of the day beside a doorway. You may enter just as you are.'],
-  ['The listening dark', 'Soften your gaze, or close your eyes if comfortable. Take three easy breaths. Whisper inwardly: “There is room for what is becoming.”'],
-]
+const positions = ['What shaped this', 'What is present', 'What is emerging']
+
 function shuffled() {
   const deck = [...cards]
   for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[deck[i], deck[j]] = [deck[j], deck[i]]
   }
   return deck
 }
 
+function Arrow({ back = false }) {
+  return <svg aria-hidden="true" width="25" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <path d={back ? 'M25 10H2m8-8-8 8 8 8' : 'M1 10h23m-8-8 8 8-8 8'} />
+  </svg>
+}
+
 export default function OraclePage() {
-  const [ritual, setRitual] = useState(() => rituals[Math.floor(Math.random() * rituals.length)])
-  const [stage, setStage] = useState('ritual')
+  const [stage, setStage] = useState('ask')
   const [deck, setDeck] = useState(shuffled)
   const [selected, setSelected] = useState([])
   const [reading, setReading] = useState(null)
-  const [readingError, setReadingError] = useState('')
-  const [isReading, setIsReading] = useState(false)
-  const [intention, setIntention] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [question, setQuestion] = useState('')
   const heading = useRef(null)
-  const chosenRef = useRef([])
+  const input = useRef(null)
   const requestLock = useRef(false)
+  const complete = selected.length === 3
+  const privacy = 'When you request your reading, your question and three cards are sent to OpenAI for a personalized reflection.'
   useEffect(() => {
-    document.title = 'The Oracle · Cyan Dream Creations'
     heading.current?.focus({ preventScroll: true })
+    window.scrollTo({top:0, behavior:'instant'})
   }, [stage])
-  const reset = () => {
-    chosenRef.current = []
-    setDeck(shuffled()); setSelected([]); setReading(null); setReadingError(''); setIntention(''); setRitual(rituals[Math.floor(Math.random() * rituals.length)]); setStage('ritual')
+
+  function reset() {
+    setDeck(shuffled())
+    setSelected([])
+    setReading(null)
+    setError('')
+    setQuestion('')
+    setStage('ask')
   }
-  const positions = ['What shaped this', 'What is present', 'What is emerging']
-  const interpret = async (spread = selected) => {
-    if (requestLock.current || spread.length !== 3) return
+
+  function toggle(card) {
+    setSelected(current => {
+      if (current.includes(card)) return current.filter(c => c !== card)
+      return current.length === 3 ? current : [...current,card]
+    })
+  }
+
+  async function interpret() {
+    if (!complete || !question.trim() || requestLock.current) return
+    setStage('reading')
     requestLock.current = true
-    setIsReading(true); setReadingError(''); setStage('reading')
+    setBusy(true)
+    setError('')
     try {
-      const response = await fetch('/api/oracle-reading', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: intention, cardIds: spread.map((card) => card.numeral) }), signal: AbortSignal.timeout(50000) })
-      if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Personalized readings are not connected in this preview yet. Explore your selected cards below.')
+      const response = await fetch('/api/oracle-reading', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question:question.trim(), cardIds:selected.map(card => card.numeral)}),
+        signal:AbortSignal.timeout(50000),
+      })
+      if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Your personal reading is unavailable. You can still explore the cards below.')
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Please try your reading again.')
       setReading(result)
-    } catch (error) { setReadingError(error.name === 'TimeoutError' ? 'The reading took too long. You can retry with these same cards.' : error.message) }
-    finally { requestLock.current = false; setIsReading(false) }
+    } catch (reason) {
+      setError(reason.name === 'TimeoutError' ? 'Your reading took too long. Try again with the same three cards.' : reason.message)
+    } finally {
+      requestLock.current = false
+      setBusy(false)
+    }
   }
-  const chooseCard = (card) => {
-    if (chosenRef.current.length >= 3 || chosenRef.current.includes(card)) return
-    const next = [...chosenRef.current, card]
-    chosenRef.current = next
-    setSelected(next)
-    if (next.length === 3) void interpret(next)
-  }
-  return <main className={`oracle-sanctuary ${stage === 'ritual' ? 'oracle-at-threshold' : ''}`}>
-    <div className="oracle-cosmos" aria-hidden="true">{Array.from({ length: 48 }, (_, i) => <i key={i} style={{ left: `${(i * 37.7) % 100}%`, top: `${(i * 19.3) % 100}%`, '--delay': `${-(i % 9)}s`, '--size': `${i % 7 === 0 ? 3 : 1}px` }} />)}</div>
-    <nav className="oracle-topline" aria-label="Oracle navigation"><a href="/#top">Cyan Dream Creations</a><span>A celestial mirror for the unseen</span><a href="/#shop">Return to the shop ↗</a></nav>
-    {stage !== 'ritual' && <div className="oracle-stars" aria-hidden="true">✧ · ✦ · ✧</div>}
-    {stage === 'ritual' && <section className="oracle-arrival">
-      <div className="oracle-portal-scene" aria-hidden="true"><div className="oracle-portal-ring"><div className="oracle-portal-inner"><span className="oracle-portal-star">✦</span></div><span className="oracle-portal-crown">☾</span><span className="oracle-portal-seal">✧</span></div><div className="oracle-water" /></div>
-      <div className="oracle-threshold-copy"><p className="oracle-eyebrow">THE CYAN DREAM ORACLE</p>
-      <h1 ref={heading} tabIndex="-1">The quiet holds<br /><em>a little wonder.</em></h1>
-      <p className="oracle-subtitle">Bring your question to the light.</p>
-      <div className="oracle-ritual-divider" aria-hidden="true">✦</div>
-      <p className="oracle-ritual">{ritual[1]}</p>
-      <form onSubmit={(event) => { event.preventDefault(); setStage('draw') }}><label className="oracle-intention">What is stirring within you?<textarea required maxLength="600" rows="2" value={intention} onChange={(event) => setIntention(event.target.value)} placeholder="A question, a crossroads, something you’re carrying…" /></label>
-      <button className="oracle-enter" disabled={!intention.trim()}>✦ <span>Enter the Oracle</span> ✦</button>
-      <p className="oracle-small oracle-privacy">Your question and cards are shared with OpenAI to create your reading.</p></form>
-      <p className="oracle-threshold-whisper">It does not predict. It mirrors.</p></div>
+
+  return <main className={'sanctuary sanctuary-' + stage}>
+    <div className="sanctuary-art" aria-hidden="true" />
+    <nav aria-label="Oracle navigation">
+      <a href="/#houses"><Arrow back />Four Houses</a>
+      <a href="/shop">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4.5 7.5h15l1.5 14H3zM8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg>
+        Shop the Collection
+      </a>
+    </nav>
+
+    {stage === 'ask' && <section className="oracle-prompt">
+      <h1 ref={heading} tabIndex="-1">Three-card reading</h1>
+      <p>Type your question, then choose three cards.</p>
+      <form onSubmit={e => {e.preventDefault(); if(question.trim()) setStage('draw')}}>
+        <div className="o-field-label">
+          <label htmlFor="intention">Your question</label>
+          {!question.trim() && <button type="button" onClick={()=>{
+            setQuestion('What am I ready to let go of?')
+            input.current.focus()
+          }}>Use an example</button>}
+        </div>
+        <textarea id="intention" ref={input} required maxLength={600} rows={3} value={question} onChange={e=>setQuestion(e.target.value)}
+          placeholder="Type your question here…" aria-describedby="privacy"/>
+        <button className="o-action" disabled={!question.trim()}>Continue to the cards <Arrow/></button>
+        <p className="o-note" id="privacy">{privacy}</p>
+      </form>
     </section>}
-    {stage === 'draw' && <section className="oracle-draw">
-      <p className="oracle-eyebrow">THREE CARDS · ONE CONNECTED READING</p>
-      <h1 ref={heading} tabIndex="-1">Let your attention settle.</h1>
-      <p className="oracle-subtitle" aria-live="polite">{selected.length < 3 ? `Choose card ${selected.length + 1} of 3 · ${positions[selected.length]}` : 'Your three cards are ready.'}</p>
-      {intention && <p className="oracle-held">Your intention: {intention}</p>}
-      <div className="oracle-spread-slots oracle-chosen-spread">{positions.map((position, i) => <div key={position}><small>{position}</small>{selected[i] ? <div className="oracle-mini-reveal" key={selected[i].numeral} style={{ '--house-light': selected[i].house[0].color }}><span>{selected[i].numeral}</span>{selected[i].art ? <img className="oracle-mini-art" src={selected[i].art} alt={`${selected[i].name} oracle card`} /> : <img src={selected[i].house[0].mark} alt="" />}<p>{selected[i].name}</p></div> : <div className="oracle-empty-card"><span>✧</span><small>{i + 1}</small></div>}</div>)}</div>
-      <p className="oracle-small">Let your hand follow your attention. Choose three.</p>
-      <div className="oracle-fan-scroll"><div className="oracle-deck oracle-fanned-deck">{[0, 1].map((row) => <div className="oracle-fan-row" key={row}>{deck.slice(row * 11, row * 11 + 11).map((card, column) => <button key={card.numeral} className="oracle-card-back" style={{ '--angle': `${(column - 5) * 3}deg`, '--rise': `${Math.abs(column - 5) ** 2 * 1.5}px`, '--order': column }} disabled={selected.includes(card) || selected.length === 3} aria-label={`Choose face-down card ${row * 11 + column + 1}`} onClick={() => chooseCard(card)}><span className="oracle-card-ornament" aria-hidden="true">✧</span><span className="oracle-mandala" aria-hidden="true"><img src={moon} alt="" /><b>✦</b><img src={sun} alt="" /></span><span>CYAN DREAM</span></button>)}</div>)}</div></div>
-      <div><button className="oracle-text-button" onClick={() => { chosenRef.current = []; setSelected([]); setStage('ritual') }}>Return to the ritual</button></div>
-    </section>}
-    {stage === 'reading' && selected.length === 3 && <section className="oracle-reading">
-      <p className="oracle-eyebrow">THREE LIGHTS · ONE CONSTELLATION</p>
-      <h1 ref={heading} tabIndex="-1">{isReading ? 'Your constellation is gathering…' : reading?.title || 'Your question, reflected.'}</h1><p className="oracle-held">{intention}</p>
-      {!isReading && <>
-      <div className="oracle-three-cards">{selected.map((card, i) => <article key={card.numeral} style={{ '--house-light': card.house[0].color }}><p className="oracle-eyebrow">{positions[i]}</p><div className="oracle-revealed"><span>{card.numeral}</span>{card.art && <img className="oracle-card-art" src={card.art} alt={`${card.name} oracle card`} />}<h2>{card.name}</h2><p>{card.house.length === 4 ? 'All four Houses' : `House of ${card.house[0].name}`}</p></div><div className="oracle-card-whisper" style={{ '--reveal-delay': `${i * 150 + 350}ms` }}><span className="oracle-whisper-star" aria-hidden="true">✦</span><p className="oracle-card-message">{card.message}</p><p className="oracle-card-reflection">{card.reflection}</p><div className="oracle-card-invitation"><h3>A small invitation</h3><p>{card.invitation}</p></div></div></article>)}</div>
+
+    {stage === 'draw' && <section className="oracle-table">
+      <div className="o-kicker">The Cyan Dream Oracle</div>
+      <h1 ref={heading} tabIndex="-1" aria-live="polite">{complete ? 'Your three cards' : 'Choose card ' + (selected.length+1) + ' of 3'}</h1>
+      <div className="o-intention"><span>{question}</span><button onClick={()=>setStage('ask')}>Edit question</button></div>
+      <div className="o-slots">
+        {positions.map((position,i) => <div key={position} className={i===selected.length ? 'awaiting' : ''}>
+          <span>{position}</span>
+          {selected[i] ? <button onClick={()=>toggle(selected[i])} aria-label={'Remove '+selected[i].name}>
+            <img src={selected[i].art} alt=""/><span>{selected[i].name}</span>
+          </button> : <div className="o-empty" aria-hidden="true">{i+1}</div>}
+        </div>)}
+      </div>
+      {complete ? <div className="o-submit">
+        <p>Tap a chosen card to replace it, or keep all three.</p>
+        <button className="o-action" onClick={interpret}>Reveal my reading <Arrow/></button>
+        <p className="o-note">{privacy}</p>
+      </div> : <>
+        <p className="o-hint">Pick a face-down card for <em>{positions[selected.length].toLowerCase()}</em>.</p>
+        <div className="o-deck">{deck.map((card,i)=><button key={card.numeral}
+          aria-label={'Choose face-down card '+(i+1)} disabled={selected.includes(card)} onClick={()=>toggle(card)} />)}</div>
       </>}
-      <div aria-live="polite">{isReading && <div role="status"><div className="oracle-orb" aria-hidden="true">✦</div><p>Weaving your question through the three cards…</p></div>}{readingError && <p className="oracle-held" role="alert">{readingError}</p>}</div>
-      {reading && <><div className="oracle-woven"><p className="oracle-eyebrow">THE THREAD BETWEEN THE CARDS</p><p>{reading.reading}</p><p className="oracle-eyebrow">A SMALL INVITATION</p><p>{reading.invitation}</p></div><div className="oracle-question"><p className="oracle-eyebrow">A QUESTION TO CARRY</p><p>{reading.reflection}</p></div><p className="oracle-small">An AI-generated reflection grounded in the Cyan Dream deck. Take what resonates; leave room for your own knowing.</p></>}
-      {readingError && <button className="oracle-enter" onClick={() => interpret()}>Try the interpretation again</button>}
-      {!isReading && <div><button className="oracle-text-button" onClick={reset}>Begin another reflection</button></div>}
     </section>}
-    <footer className="oracle-ending">Dream · Become · Illuminate · Reflect<br /><a href="/#top">Cyan Dream Creations</a></footer>
+
+    {stage === 'reading' && <section className="o-results">
+      <div className="o-kicker">The Cyan Dream Oracle</div>
+      <h1 ref={heading} tabIndex="-1" aria-live="polite">{reading?.title || 'Your three cards'}</h1>
+      <p className="o-quote">{question}</p>
+      {busy && <p role="status">Preparing your personal reading…</p>}
+      {error && <div role="alert"><p>{error}</p><button className="o-action" onClick={interpret}>Try again with these cards</button></div>}
+      <div className="o-cards">
+        {selected.map((card,i)=><article key={card.numeral}>
+          <p className="o-position">{positions[i]}</p>
+          <img src={card.art} alt={card.name+' Oracle card'}/>
+          <h2>{card.name}</h2>
+          <p className="o-house">{card.house}</p>
+          <p>{card.message}</p>
+          <details><summary>Reflect on this card</summary><p>{card.reflection}</p><p>{card.invitation}</p></details>
+        </article>)}
+      </div>
+      {reading && <div className="o-story">
+        <h2>How the cards connect</h2>
+        <p>{reading.reading}</p>
+        <h2>A small invitation</h2>
+        <p>{reading.invitation}</p>
+        <h2>A question to carry</h2>
+        <p className="o-quote">{reading.reflection}</p>
+        <p className="o-note">An AI-generated reflection based on the Cyan Dream deck.</p>
+      </div>}
+      {!busy && <button className="o-action" onClick={reset}>Ask another question <Arrow/></button>}
+    </section>}
   </main>
 }

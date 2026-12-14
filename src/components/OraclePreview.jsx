@@ -18,7 +18,7 @@ function OraclePreview() {
             <p className="oracle-lead">A celestial mirror for the unseen.</p>
             <p className="oracle-statement">It does not predict. It mirrors.</p>
             <p className="oracle-emergence">Something is waiting to emerge.</p>
-            <a className="dream-button" href="/oracle">Enter the Oracle ✦</a>
+            <a className="dream-button" href="/">Enter the Oracle ✦</a>
           </header>
 
           <div className="row g-3 g-xl-4 oracle-house-grid">

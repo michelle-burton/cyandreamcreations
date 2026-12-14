@@ -1,12 +1,12 @@
 # Oracle activation
 
-The third selection makes one request. The complete interpretation and card meanings appear together after it finishes. Failed interpretations leave the canonical meanings available; retries count as new attempts.
+After choosing three cards, the visitor selects “Reveal my reading” to send one request. The complete interpretation and card meanings appear together after it finishes. Failed interpretations leave the canonical meanings available; retries count as new attempts.
 
 ## Server-only Vercel environment variables
 
 - OPENAI_API_KEY: project API secret (never a VITE_ variable).
 - ORACLE_AI_ENABLED: true when ready; false is the emergency off switch.
-- ORACLE_MODEL: gpt-4.1-mini (default).
+- ORACLE_MODEL: gpt-6-luna by default. Existing GPT-4.1 mini settings also use GPT-6 Luna.
 - STORAGE_KV_REST_API_URL and STORAGE_KV_REST_API_TOKEN: automatically supplied by the connected database. The original UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN names also work. Never use the read-only token.
 - ORACLE_LIMIT_SECRET: optional separate long random secret used to pseudonymize network addresses; defaults to the private database token. Rotating it or the fallback token resets visitor counters, but not the global monthly counter.
 - ORACLE_MONTHLY_READING_LIMIT: 1000 by default, shared across the production site.

@@ -7,19 +7,17 @@ import ProductDetail from './components/ProductDetail.jsx'
 import QuickView from './components/QuickView.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
 import StorySection from './components/StorySection.jsx'
-import OraclePreview from './components/OraclePreview.jsx'
 import QuantumPomSection from './components/QuantumPomSection.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import ShippingAdmin from './components/ShippingAdmin.jsx'
 import InfoPage from './components/InfoPage.jsx'
 import HomePathways from './components/HomePathways.jsx'
-import OraclePage from './components/OraclePage.jsx'
 import ThankYouPage from './components/ThankYouPage.jsx'
 
 function App() {
   const pathname = window.location.pathname.replace(/\/$/, '')
   const isThankYou = pathname === '/thank-you'
-  const sectionHref = (hash) => `${isThankYou ? '/' : ''}${hash}`
+  const sectionHref = (hash) => `${isThankYou ? '/shop' : ''}${hash}`
   const [quickViewProduct, setQuickViewProduct] = useState(null)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [cart, setCart] = useState(() => {
@@ -69,8 +67,10 @@ function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
+      if (window.location.hash === '#oracle') return window.location.replace('/')
       setRoute(window.location.hash)
     }
+    handleHashChange()
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
@@ -139,7 +139,6 @@ function App() {
   const isShippingAdmin = route === '#shipping-admin'
   const isShop = route === '#shop'
   const isStory = route === '#story'
-  const isOracle = route === '#oracle'
   const infoPage = new Map([
     ['#shipping', 'shipping'],
     ['#returns', 'returns'],
@@ -163,9 +162,8 @@ function App() {
     else if (infoPage) pageTitle = infoTitles[infoPage]
     else if (isShop) pageTitle = 'Sun Catchers'
     else if (isStory) pageTitle = 'The Dream'
-    else if (isOracle) pageTitle = 'The Oracle'
     document.title = `${pageTitle} | Cyan Dream Creations`
-  }, [activeProduct, infoPage, isOracle, isShippingAdmin, isShop, isStory, isThankYou])
+  }, [activeProduct, infoPage, isShippingAdmin, isShop, isStory, isThankYou])
   const handleCheckout = async () => {
     if (cartItems.length === 0 || isCheckingOut) return
 
@@ -203,8 +201,6 @@ function App() {
     document.getElementById('mainMenu')?.classList.remove('show')
     document.querySelector('.menu-toggle')?.setAttribute('aria-expanded', 'false')
   }
-
-  if (pathname === '/oracle') return <OraclePage />
 
   return (
     <div className="site-shell">
@@ -249,7 +245,7 @@ function App() {
                   <a className="nav-link" href={sectionHref('#story')} onClick={closeMobileMenu}>The Dream</a>
                 </li>
                 <li className="nav-item">
-                  <a className="nav-link" href="/oracle" onClick={closeMobileMenu}>The Oracle</a>
+                  <a className="nav-link" href="/" onClick={closeMobileMenu}>The Oracle</a>
                 </li>
               </ul>
             </div>
@@ -269,8 +265,6 @@ function App() {
         <main id="top"><ProductGrid onQuickView={setQuickViewProduct} availability={availability} /></main>
       ) : isStory ? (
         <main id="top"><StorySection /><QuantumPomSection /></main>
-      ) : isOracle ? (
-        <main id="top"><OraclePreview /></main>
       ) : (
       <main id="top">
         <section className="hero-section" aria-labelledby="hero-title">
@@ -326,8 +320,8 @@ function App() {
       </div>
 
       <SiteFooter
-        showSignup={!isThankYou && !isShippingAdmin && !activeProduct && !infoPage && !isShop && !isStory && !isOracle}
-        sectionBase={isThankYou ? '/' : ''}
+        showSignup={!isThankYou && !isShippingAdmin && !activeProduct && !infoPage && !isShop && !isStory}
+        sectionBase={isThankYou ? '/shop' : ''}
       />
       {liveQuickViewProduct && (
         <QuickView

@@ -63,7 +63,7 @@ function SiteFooter({ showSignup = true, sectionBase = '' }) {
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || confirmationMessages.error)
-      window.history.replaceState({}, '', '/?newsletter=confirmed#join')
+      window.history.replaceState({}, '', '/shop?newsletter=confirmed#join')
       setSignupStatus({ type: 'confirmed', message: confirmationMessages.confirmed })
     } catch (error) {
       setSignupStatus({ type: 'error', message: error.message })
@@ -146,7 +146,7 @@ function SiteFooter({ showSignup = true, sectionBase = '' }) {
                 <ul className="footer-links">
                   <li><a href={sectionHref('#shop')}>Sun Catchers</a></li>
                   <li><a href={sectionHref('#story')}>The Dream</a></li>
-                  <li><a href={sectionHref('#oracle')}>The Oracle</a></li>
+                  <li><a href="/">The Oracle</a></li>
                 </ul>
               </nav>
             </div>

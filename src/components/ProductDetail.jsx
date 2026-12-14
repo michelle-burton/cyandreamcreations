@@ -65,7 +65,7 @@ function ProductDetail({ product, onAddToCart }) {
                 </dl>
               </aside>
             </div>
-            <a className="explore-house-link" href="#oracle">Explore the House of the {product.house} <span aria-hidden="true">✦</span></a>
+            <a className="explore-house-link" href="/">Explore the Oracle <span aria-hidden="true">✦</span></a>
           </section>
         )}
       </div>
