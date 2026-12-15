@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { cards } from './oracleDeck.js'
+import CardReveal from './CardReveal.jsx'
 import './OraclePage.css'
 
 const positions = ['What shaped this', 'What is present', 'What is emerging']
@@ -22,7 +24,9 @@ function Arrow({ back = false }) {
 export default function OraclePage() {
   const [stage, setStage] = useState('ask')
   const [deck, setDeck] = useState(shuffled)
-  const [selected, setSelected] = useState([])
+  const [selected, setSelected] = useState([null, null, null])
+  const [reveal, setReveal] = useState(null)
+  const slots = useRef(null)
   const [reading, setReading] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -30,7 +34,8 @@ export default function OraclePage() {
   const heading = useRef(null)
   const input = useRef(null)
   const requestLock = useRef(false)
-  const complete = selected.length === 3
+  const next = selected.indexOf(null)
+  const complete = next === -1
   const privacy = 'When you request your reading, your question and three cards are sent to OpenAI for a personalized reflection.'
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
@@ -39,18 +44,39 @@ export default function OraclePage() {
 
   function reset() {
     setDeck(shuffled())
-    setSelected([])
+    setSelected([null, null, null])
     setReading(null)
     setError('')
     setQuestion('')
     setStage('ask')
   }
 
-  function toggle(card) {
-    setSelected(current => {
-      if (current.includes(card)) return current.filter(c => c !== card)
-      return current.length === 3 ? current : [...current,card]
+  function openCard(event, card, index, review = false) {
+    if (reveal) return
+    setReveal({ card, index, review, origin: event.currentTarget.getBoundingClientRect() })
+  }
+
+  function placeCard() {
+    const { card, index, review } = reveal
+    if (!review) {
+      // Measure the destination after the third selection expands the spread.
+      const spread = [...selected]
+      spread[index] = card
+      flushSync(() => setSelected(spread))
+      if (!spread.includes(null)) window.scrollTo({top:0, behavior:'instant'})
+      else slots.current.scrollIntoView({block:'nearest', behavior:'instant'})
+    }
+    return slots.current.children[index].querySelector('img')
+  }
+
+  function closeCard(replace) {
+    const { index } = reveal
+    flushSync(() => {
+      if (replace) setSelected(current => current.map((card, i) => i === index ? null : card))
+      setReveal(null)
     })
+    heading.current.focus({preventScroll:true})
+    if (replace) slots.current.scrollIntoView({block:'nearest', behavior:'instant'})
   }
 
   async function interpret() {
@@ -105,28 +131,30 @@ export default function OraclePage() {
       </form>
     </section>}
 
-    {stage === 'draw' && <section className="oracle-table">
+    {stage === 'draw' && <section className={'oracle-table' + (complete ? ' spread-ready' : '')}>
       <div className="o-kicker">The Cyan Dream Oracle</div>
-      <h1 ref={heading} tabIndex="-1" aria-live="polite">{complete ? 'Your three cards' : 'Choose card ' + (selected.length+1) + ' of 3'}</h1>
+      <h1 ref={heading} tabIndex="-1" aria-live="polite">{complete ? 'Your three cards' : 'Choose card ' + (next+1) + ' of 3'}</h1>
       <div className="o-intention"><span>{question}</span><button onClick={()=>setStage('ask')}>Edit question</button></div>
-      <div className="o-slots">
-        {positions.map((position,i) => <div key={position} className={i===selected.length ? 'awaiting' : ''}>
+      <div className="o-slots" ref={slots}>
+        {positions.map((position,i) => <div key={position} className={i===next ? 'awaiting' : ''}>
           <span>{position}</span>
-          {selected[i] ? <button onClick={()=>toggle(selected[i])} aria-label={'Remove '+selected[i].name}>
+          {selected[i] ? <button onClick={e=>openCard(e,selected[i],i,true)} aria-label={'View or replace '+selected[i].name}>
             <img src={selected[i].art} alt=""/><span>{selected[i].name}</span>
           </button> : <div className="o-empty" aria-hidden="true">{i+1}</div>}
         </div>)}
       </div>
       {complete ? <div className="o-submit">
-        <p>Tap a chosen card to replace it, or keep all three.</p>
+        <p>Tap a card to view or replace it.</p>
         <button className="o-action" onClick={interpret}>Reveal my reading <Arrow/></button>
         <p className="o-note">{privacy}</p>
       </div> : <>
-        <p className="o-hint">Pick a face-down card for <em>{positions[selected.length].toLowerCase()}</em>.</p>
+        <p className="o-hint">Pick a face-down card for <em>{positions[next].toLowerCase()}</em>.</p>
         <div className="o-deck">{deck.map((card,i)=><button key={card.numeral}
-          aria-label={'Choose face-down card '+(i+1)} disabled={selected.includes(card)} onClick={()=>toggle(card)} />)}</div>
+          aria-label={'Choose face-down card '+(i+1)} disabled={selected.includes(card)} onClick={e=>openCard(e,card,next)} />)}</div>
       </>}
     </section>}
+
+    {reveal && <CardReveal {...reveal} position={positions[reveal.index]} onPlace={placeCard} onClose={closeCard} />}
 
     {stage === 'reading' && <section className="o-results">
       <div className="o-kicker">The Cyan Dream Oracle</div>
