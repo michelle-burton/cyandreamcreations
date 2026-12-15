@@ -30,7 +30,12 @@ export default async function handler(req, res) {
         text: { format: { type: 'json_schema', name: 'oracle_reading', strict: true, schema: { type: 'object', additionalProperties: false, properties: { title: { type: 'string' }, reading: { type: 'string' }, invitation: { type: 'string' }, reflection: { type: 'string' } }, required: ['title', 'reading', 'invitation', 'reflection'] } } },
       }),
     })
-    if (!result.ok) throw new Error('provider')
+    if (!result.ok) {
+      // Keep visitor questions, credentials and upstream response bodies out of logs.
+      const failure = await result.json().catch(() => null)
+      console.error('Oracle provider error', result.status, failure?.error?.code, result.headers.get('x-request-id'))
+      throw new Error('provider')
+    }
     const data = await result.json()
     if (data.status !== 'completed') throw new Error('incomplete')
     const output = data.output?.flatMap((item) => item.content || []).filter((item) => item.type === 'output_text').map((item) => item.text).join('')

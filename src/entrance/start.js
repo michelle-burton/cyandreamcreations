@@ -42,21 +42,21 @@ function frameScene() {
   const wide = !compact.matches;
   const map = scene === 'map';
   const w = realm.clientWidth, h = realm.clientHeight;
-  const width = wide ? Math.min(w*1.062,h*2.66) : Math.min(w*4,h*1.66);
+  const width = wide ? Math.min(w*1.062,h*2.28) : Math.min(w*4,h*1.66);
   const height = width*818/1923;
   const x = map && wide ? .5 : houses[selected].x;
-  const y = map ? h*.43 : h*.36;
+  // Keep the doorway labels above the reading invitation, including wrapped text.
+  const y = map ? Math.min(h*.41, byId('welcome').offsetTop - height*.35 - 14) : h*.36;
   const zoom = map ? 1 : Math.max(wide ? 2.6 : 1.42, 1.02*h/height);
   panorama.style.width = width+'px';
   panorama.style.height = height+'px';
   panorama.style.transform = 'translate3d('+(w*.5-x*width*zoom)+'px,'+(y-.45*height*zoom)+'px,0) scale('+zoom+')';
-  realm.style.setProperty('--label', Math.min(h*.69, y+height*.31)+'px');
+  realm.style.setProperty('--center', y+'px');
   gates.forEach((gate,i) => {
     gate.inert = !map || (!wide && i!==selected);
     gate.classList.toggle('current',i===selected);
   });
   byId('steps').hidden = scene === 'card' || (wide && map);
-  byId('welcome').querySelector('p').textContent = wide ? 'Choose a doorway to explore.' : 'Swipe to explore. Tap a doorway to enter.';
 }
 
 function explore(next,index) {
@@ -68,6 +68,9 @@ function explore(next,index) {
   byId('inside').hidden = next !== 'house';
   byId('welcome').hidden = next !== 'map';
   byId('reading').hidden = next !== 'card';
+  const read = byId('read');
+  if (next === 'card') byId('leave').before(read);
+  else byId(next === 'map' ? 'welcome' : 'inside').append(read);
   byId('houseName').textContent = house.title;
   byId('reflection').textContent = house.question;
   byId('draw').textContent = house.card ? 'See your card' : 'Draw a card';
@@ -82,8 +85,8 @@ function explore(next,index) {
     byId('message').textContent = card.message;
     byId('question').textContent = card.reflection;
   }
-  frameScene();
   updateMotion();
+  frameScene();
   byId({map:'title',house:'houseName',card:'cardName'}[next]).focus({preventScroll:true});
 }
 function goBack() {
@@ -104,6 +107,7 @@ function navigate(event) {
       gates[selected].focus({preventScroll:true});
     } else travel(step);
   } else if(event.key==='ArrowDown') goBack();
+  else if(event.key==='Enter' && document.activeElement === byId('title')) byId('read').click();
   else if(event.key==='ArrowUp' || (event.key==='Enter' && document.activeElement.tagName==='H1')) {
     if(scene==='map') explore('house',selected);
     else if(scene==='house') explore('card',selected);

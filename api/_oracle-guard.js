@@ -14,8 +14,11 @@ return 0`
 export async function guardReading(req, env = process.env, request = fetch) {
   const development = env.VERCEL_ENV === 'preview' || (!env.VERCEL && env.NODE_ENV === 'development')
   if (development && env.ORACLE_DEV_UNLIMITED === 'true') return null
-  const url = env.STORAGE_KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL
-  const token = env.STORAGE_KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN
+  // Keep each endpoint paired with its own token during a database replacement.
+  const prefix = ['ORACLE_KV_REST_API', 'STORAGE_KV_REST_API', 'UPSTASH_REDIS_REST']
+    .find(name => env[name + '_URL'] || env[name + '_TOKEN'])
+  const url = prefix && env[prefix + '_URL']
+  const token = prefix && env[prefix + '_TOKEN']
   // A separate secret is optional; the private Redis credential is a safe fallback.
   const salt = env.ORACLE_LIMIT_SECRET || token
   if (!url || !token || !salt) return { status: 503, error: 'The Oracle is resting while its reading protections are connected.' }
@@ -24,8 +27,8 @@ export async function guardReading(req, env = process.env, request = fetch) {
   if (typeof ip !== 'string' || !ip) return { status: 503, error: 'The Oracle cannot verify this connection. Please try again later.' }
   const identity = createHmac('sha256', salt).update(ip).digest('hex')
   const now = new Date().toISOString()
-  const prefix = `oracle:${env.VERCEL_ENV || 'local'}`
-  const keys = [`${prefix}:minute:${identity}`, `${prefix}:day:${now.slice(0,10)}:${identity}`, `${prefix}:month:${now.slice(0,7)}`]
+  const namespace = `oracle:${env.VERCEL_ENV || 'local'}`
+  const keys = [`${namespace}:minute:${identity}`, `${namespace}:day:${now.slice(0,10)}:${identity}`, `${namespace}:month:${now.slice(0,7)}`]
   const cap = Number(env.ORACLE_MONTHLY_READING_LIMIT || 1000)
   if (!Number.isSafeInteger(cap) || cap < 1) return { status: 503, error: 'The Oracle is resting. Please return later.' }
   try {
@@ -34,13 +37,17 @@ export async function guardReading(req, env = process.env, request = fetch) {
       body: JSON.stringify(['EVAL', reservationScript, 3, ...keys, 2, 60, 10, 86400, cap, 2764800]),
       signal: AbortSignal.timeout(5000),
     })
-    if (!response.ok) throw new Error('limits unavailable')
+    if (!response.ok) {
+      console.error('Oracle counter service returned HTTP', response.status)
+      throw new Error('limits unavailable')
+    }
     const data = await response.json()
     if (![0,1,2,3].includes(data.result) || data.error) throw new Error('invalid reservation')
     if (data.result === 0) return null
     return { status: 429, error: data.result === 3 ? 'This month’s Oracle readings are complete. Please return next month.' : 'Let this reading settle. Please return later for another reflection.' }
-  } catch {
+  } catch (err) {
+    console.error('Oracle reservation failed', err.name, err.cause?.code)
     // Fail closed: a counter outage must not become unlimited paid API access.
-    return { status: 503, error: 'The Oracle is resting for a moment. Please try again later.' }
+    return { status: 503, error: 'Your personal reading is temporarily unavailable. Your cards are still here. Please try again later.' }
   }
 }

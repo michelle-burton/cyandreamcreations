@@ -7,7 +7,7 @@ After choosing three cards, the visitor selects “Reveal my reading” to send 
 - OPENAI_API_KEY: project API secret (never a VITE_ variable).
 - ORACLE_AI_ENABLED: true when ready; false is the emergency off switch.
 - ORACLE_MODEL: gpt-6-luna by default. Existing GPT-4.1 mini settings also use GPT-6 Luna.
-- STORAGE_KV_REST_API_URL and STORAGE_KV_REST_API_TOKEN: automatically supplied by the connected database. The original UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN names also work. Never use the read-only token.
+- The production database is cyandream-oracle-readings. Its Vercel connection supplies ORACLE_KV_REST_API_URL and ORACLE_KV_REST_API_TOKEN. Use the write token for atomic reservations. Older deployments can use the STORAGE_KV_REST_API or UPSTASH_REDIS_REST pair. The original cyandream-oracle-limits store was archived for inactivity.
 - ORACLE_LIMIT_SECRET: optional separate long random secret used to pseudonymize network addresses; defaults to the private database token. Rotating it or the fallback token resets visitor counters, but not the global monthly counter.
 - ORACLE_MONTHLY_READING_LIMIT: 1000 by default, shared across the production site.
 

@@ -47,21 +47,33 @@
 #realm:not([data-scene=map]) #gates { visibility:hidden; }
 #welcome,#inside {
   position:absolute; z-index:1; text-align:center; left:10%; right:10%;
-  top: max(76%,calc(var(--label) + 16px)); pointer-events:none;
+  bottom:max(4%,env(safe-area-inset-bottom)); pointer-events:none;
 }
 #realm h1 { font:400 clamp(38px,6.7vh,84px)/1.05 var(--serif); outline:none; text-wrap:balance; }
-#welcome p { margin:10px auto 0; color:#c6e7ef; font-size:18px; }
+#welcome p { margin:8px auto 19px; color:#def4ff; font-size:18px; text-wrap:balance; text-shadow:0 1px 5px #000; }
 #foot {
-  position:absolute; bottom:max(2.6%,env(safe-area-inset-bottom)); left:3.6%; right:3.6%;
+  position:absolute; bottom:max(2.6%,env(safe-area-inset-bottom)); left:3.6%;
   display:flex; align-items:center; justify-content:space-between; z-index:2;
 }
-#read { margin-left:auto; }
+#read {
+  pointer-events:auto; min-height:58px; gap:18px; padding:10px 30px;
+  border:1px solid #fff1cc; border-radius:40px;
+  background:linear-gradient(110deg,#fff2ce,#edc581);
+  color:#081826; text-shadow:none; font-size:19px; font-weight:600;
+  box-shadow:0 0 30px #fac97738,0 5px 20px #0006;
+}
+#read svg { width:24px; flex:none; stroke-width:1.8; }
+#read:hover,#read:focus-visible { background:#fff3d7; box-shadow:0 0 34px #ffe3ad73; }
+#inside #read,#leave { display:flex; width:fit-content; margin:12px auto 0; }
+#leave { margin-left:0; color:var(--ice); text-decoration:underline; text-underline-offset:5px; }
+#inside #draw { border:0; background:none; box-shadow:none; text-decoration:underline; text-underline-offset:5px; height:44px; }
+#inside #reflection { margin-bottom:8px; }
 #motion { color:#c7dce8; }
 #motion:hover { color:var(--ice); }
 #steps { position:absolute; top:36%; left:5%; right:5%; display:flex; justify-content:space-between; pointer-events:none; }
 #steps button { pointer-events:auto; border:1px solid #f8dcac90; background:#020a18b3; border-radius:50%; width:55px; height:55px; }
 #steps button:hover { background:#081d32; border-color:var(--accent); }
-#inside { top:56%; animation:settle .85s .5s both; }
+#inside { animation:settle .85s .5s both; }
 #reflection { font:italic clamp(23px,3.5vh,38px)/1.2 var(--serif); color:var(--accent); margin:1.6vh auto 3.5vh; text-wrap:balance; }
 #inside button { pointer-events:auto; border-color:var(--accent); }
 @keyframes settle { from { opacity:0; transform:translateY(15px) } }
@@ -78,27 +90,30 @@
 #question { margin:2.5vh 0 4vh; color:var(--accent); font:italic clamp(24px,3.4vh,40px)/1.17 var(--serif); }
 #realm.quiet *,#realm.quiet { transition:none; animation:none; }
 @media (max-aspect-ratio: 11/10) {
-  #steps { top:calc(43% - 23px); left:4%; right:4%; }
+  #steps { top:calc(var(--center) - 23px); left:4%; right:4%; }
   #steps button { width:46px; height:46px; }
   [data-scene=house] #steps { top:calc(36% - 23px); }
   .gate span { font-size:36px; }
-  #welcome { left:4%; right:4%; top:max(75%,calc(var(--label) + 12px)); }
+  #welcome,#inside { left:4%; right:4%; bottom:65px; }
   #realm h1 { font-size:clamp(36px,10vw,56px); }
-  #welcome p { font-size:16px; text-wrap:balance; }
-  #inside { left:4%; right:4%; }
-  #foot { font-size:15px; left:5%; right:5%; }
+  #welcome p { font-size:16px; max-width:32ch; margin-bottom:15px; }
+  #read { font-size:17px; min-height:52px; padding:10px 18px; gap:10px; }
+  #leave { margin-left:auto; }
+  #foot { font-size:14px; bottom:6px; left:50%; transform:translateX(-50%); }
+  #realm.quiet:has(#motion[hidden]) :is(#welcome,#inside) { bottom:4%; }
   #reading { flex-direction:column; gap:2.5vh; padding:78px 6vw 85px; text-align:center; justify-content:safe center; background:#020913e6; }
   #reading>div { width:min(100%,480px); }
   #origin { font-size:14px; margin-bottom:7px; }
   #face { height:clamp(140px,33vh,440px); max-width:70vw; }
   #message { font-size:16px; margin:12px 0; }
   #question { font-size:23px; margin:12px 0 20px; }
-  [data-scene=card] #foot { background:linear-gradient(transparent,#020913 27%); inset:auto 0 0; padding:21px 5% 10px; }
+  [data-scene=card] #foot { display:none; }
+  #reading { padding-bottom:32px; }
   body:has([data-scene=card]:not([hidden])) header { background:linear-gradient(#020913 73%,transparent); inset:0 0 auto; padding:10px 5% 18px; }
 }
 @media (max-height:650px) and (orientation:landscape) {
-  #welcome { top:80%; }
-  #welcome p { margin:3px 0; font-size:15px; }
+  #welcome p { margin:3px 0 10px; font-size:15px; }
+  #read { min-height:44px; font-size:16px; padding:6px 20px; }
   #realm h1 { font-size:clamp(27px,6vh,37px); }
   #reflection { font-size:20px; margin:4px 0 10px; }
   #message { font-size:15px; margin:5px 0; }
@@ -111,9 +126,16 @@
 }
 @media (max-height:500px) and (orientation:landscape) {
   #welcome p { display:none; }
-  #welcome { top:84%; }
+  #welcome { bottom:2%; }
+  #welcome #read { margin-top:6px; }
+  #inside #read { display:inline-flex; margin:0; }
+  #inside #draw { padding:0 14px; }
   #welcome h1 { font-size:25px; }
   .gate span { font-size:21px; }
   #steps button { width:44px; height:44px; }
+}
+@media (max-width:365px) {
+  #read { font-size:16px; gap:6px; padding:9px 12px; }
+  #welcome p { margin:6px auto 10px; font-size:15px; }
 }
 @media (max-width:365px) { header,#foot { font-size:13px; } button,a { gap:6px; } }
