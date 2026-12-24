@@ -1,0 +1,119 @@
+.sanctuary.sanctuary-waiting {padding:0;background:#010712}
+.sanctuary-waiting .sanctuary-art {display:none}
+.sanctuary-waiting nav a {text-shadow:0 1px 5px #000,0 0 12px #000,0 0 18px #000}
+.eclipse {
+  --sky-height:100svh;
+  --sky-top:0px;
+  --card-width:min(26vw,23svh,275px);
+  position:relative;
+  isolation:isolate;
+  overflow:clip;
+  min-height:100svh;
+  padding-top:calc(var(--sky-top) + var(--sky-height)*.46);
+  padding-bottom:54px;
+  background:#010712;
+}
+.eclipse-sky {
+  position:absolute; top:var(--sky-top); height:var(--sky-height);
+  left:50%; transform:translateX(-50%);
+  aspect-ratio:7/4;
+  pointer-events:none;
+  z-index:-1;
+  animation:eclipse-dawn 1.15s both;
+}
+.eclipse-sky img,.eclipse-sky video {position:absolute;inset:0;width:100%;height:100%}
+.eclipse-sky::after {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(#00071285,transparent 14% 65%,#01071235 80%,#01071295);
+}
+@media (min-aspect-ratio:7/4) {
+  .eclipse-sky {mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent)}
+}
+@keyframes eclipse-dawn {from{opacity:0}}
+
+/* The center of the eclipse in this film is at (674, 134) in a 1344 × 768 frame. */
+.eclipse-heart {
+  position:absolute; pointer-events:none;
+  left:calc(50% + var(--sky-height)*.0026);
+  top:calc(var(--sky-top) + var(--sky-height)*.1745);
+  width:0;height:0;
+}
+.eclipse-heart i,.eclipse-heart::after {
+  position:absolute;top:0;left:0;translate:-50% -50%;
+  border-radius:50%;
+}
+.eclipse-heart i {
+  width:4px;height:4px;
+  background:#fff;box-shadow:0 0 4px 1px #fff,0 0 10px 3px #a57bff,0 0 24px 6px #613bff,0 0 42px 10px #5025ff77;
+  animation:eclipse-pulse 3.3s ease-in-out infinite alternate;
+}
+.eclipse-heart i::before,.eclipse-heart i::after {
+  content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:clamp(12px,3svh,32px);height:1px;
+  background:linear-gradient(90deg,transparent,#faf6ff,transparent);
+}
+.eclipse-heart i::after {rotate:90deg}
+@keyframes eclipse-pulse {from {opacity:.64;scale:.72} to {opacity:1;scale:1.08}}
+.eclipse-spread {
+  display:flex;justify-content:center;gap:min(4.5vw,6svh);
+}
+.eclipse-spread img {
+  width:var(--card-width); aspect-ratio:5/7;
+  border-radius:5%;transform-origin:top left;
+  box-shadow:0 6px 22px #000,0 0 12px color-mix(in srgb,var(--light) 34%,transparent),
+    0 0 44px color-mix(in srgb,var(--light) 38%,transparent);
+  animation:eclipse-glow 3.8s ease-in-out infinite alternate;
+}
+.eclipse-spread img:nth-child(2) {animation-delay:-1.2s}
+.eclipse-spread img:nth-child(3) {animation-delay:-2.4s}
+@keyframes eclipse-glow {
+  to {box-shadow:0 6px 22px #000,0 0 18px color-mix(in srgb,var(--light) 56%,transparent),
+    0 0 60px color-mix(in srgb,var(--light) 50%,transparent)}
+}
+.eclipse-messages {
+  margin:4.8svh auto 0;
+  width:92%; display:grid; text-wrap:balance;
+  font:italic clamp(24px,3.65svh,40px)/1.22 var(--serif);
+  color:var(--ivory);text-shadow:0 1px 5px #000,0 0 14px #000,0 0 25px #010712;
+}
+.eclipse-messages p {grid-area:1/1;opacity:0;animation:eclipse-message 20s infinite}
+@keyframes eclipse-message {0%,25%,100% {opacity:0} 4%,21% {opacity:1}}
+.eclipse .eclipse-toggle {
+  position:absolute;left:3.6%;bottom:6px;min-height:44px;
+  color:#c0d4df;font-size:14px;text-shadow:0 1px 6px #000;
+}
+.eclipse-arrival {
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  animation:eclipse-depart 1.12s both;
+}
+.eclipse-arrival .eclipse-heart::after {
+  content:'';width:200vmax;height:200vmax;
+  background:radial-gradient(closest-side,#fff 1%,#e0e4ffdb 10%,#a1edff88 28%,#977fff33 60%,transparent);
+  animation:eclipse-bloom 1.12s cubic-bezier(.56,0,.28,1) both;
+}
+@keyframes eclipse-bloom {from {scale:.003} to {scale:1.36}}
+@keyframes eclipse-depart {0%,38% {opacity:1} to {opacity:0}}
+.sanctuary:has(.eclipse-arrival) nav {z-index:3}
+.eclipse-paused :is(.eclipse-heart i,.eclipse-spread img) {animation-play-state:paused}
+.eclipse-paused .eclipse-messages p {animation:none}
+.eclipse-paused .eclipse-messages p:first-child {opacity:1}
+@media (max-aspect-ratio:4/5) {
+  .eclipse {
+    --sky-top:10svh;
+    --sky-height:min(88svh,151vw);
+    --card-width:28vw;
+    padding-top:max(41svh,calc(var(--sky-top) + var(--sky-height)*.47));
+  }
+  .eclipse-sky {mask-image:linear-gradient(transparent,#000 10% 82%,transparent)}
+  .eclipse-messages {font-size:clamp(23px,5.5vw,31px);max-width:22ch}
+  .eclipse .eclipse-toggle {left:5%}
+}
+@media (max-height:520px) {
+  .eclipse {padding-bottom:8px}
+  .eclipse-messages {font-size:19px;max-width:65vw}
+  .eclipse .eclipse-toggle {font-size:12px;bottom:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .eclipse-arrival {display:none}
+  .eclipse-messages p:first-child {opacity:1}
+}

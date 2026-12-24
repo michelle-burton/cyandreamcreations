@@ -1,13 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { houseLight } from './oracleDeck.js'
 import './CardReveal.css'
-
-const light = {
-  'House of the Sun': '#ffbc4e',
-  'House of the Moon': '#7ce6ff',
-  'House of Creation': '#ea93ff',
-  'House of the Void': '#8981ff',
-  'All four Houses': '#91f5ed',
-}
 
 function fromRect(source, target) {
   const x = source.left + source.width / 2 - target.left - target.width / 2
@@ -80,7 +73,7 @@ export default function CardReveal({ card, index, position, origin, review, onPl
   }
 
   return <dialog ref={modal} className={'o-reveal' + (ready ? ' revealed' : '')}
-    style={{'--glow':light[card.house]}} aria-labelledby="reveal-title" aria-describedby="reveal-message"
+    style={{'--glow':houseLight[card.house]}} aria-labelledby="reveal-title" aria-describedby="reveal-message"
     onCancel={event=>{event.preventDefault(); finish()}}>
     <div className="reveal-stage">
       <div className="o-kicker">Card {index+1} of 3</div>

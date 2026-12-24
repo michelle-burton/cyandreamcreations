@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { cards } from './oracleDeck.js'
 import CardReveal from './CardReveal.jsx'
+import Eclipse from './Eclipse.jsx'
 import './OraclePage.css'
 
 const positions = ['What shaped this', 'What is present', 'What is emerging']
@@ -29,7 +30,7 @@ export default function OraclePage() {
   const slots = useRef(null)
   const [reading, setReading] = useState(null)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const origins = useRef(null)
   const [question, setQuestion] = useState('')
   const heading = useRef(null)
   const input = useRef(null)
@@ -81,9 +82,9 @@ export default function OraclePage() {
 
   async function interpret() {
     if (!complete || !question.trim() || requestLock.current) return
-    setStage('reading')
+    origins.current = Array.from(slots.current?.querySelectorAll('img') || [], img => img.getBoundingClientRect())
+    setStage('waiting')
     requestLock.current = true
-    setBusy(true)
     setError('')
     try {
       const response = await fetch('/api/oracle-reading', {
@@ -99,7 +100,7 @@ export default function OraclePage() {
       setError(reason.name === 'TimeoutError' ? 'Your reading took too long. Try again with the same three cards.' : reason.message)
     } finally {
       requestLock.current = false
-      setBusy(false)
+      setStage('reading')
     }
   }
 
@@ -156,11 +157,12 @@ export default function OraclePage() {
 
     {reveal && <CardReveal {...reveal} position={positions[reveal.index]} onPlace={placeCard} onClose={closeCard} />}
 
+    {(stage === 'waiting' || reading) && <Eclipse cards={selected} heading={heading} origins={origins} ready={!!reading}/>}
+
     {stage === 'reading' && <section className="o-results">
       <div className="o-kicker">The Cyan Dream Oracle</div>
       <h1 ref={heading} tabIndex="-1" aria-live="polite">{reading?.title || 'Your three cards'}</h1>
       <p className="o-quote">{question}</p>
-      {busy && <p role="status">Preparing your personal reading…</p>}
       {error && <div role="alert"><p>{error}</p><button className="o-action" onClick={interpret}>Try again with these cards</button></div>}
       <div className="o-cards">
         {selected.map((card,i)=><article key={card.numeral}>
@@ -181,7 +183,7 @@ export default function OraclePage() {
         <p className="o-quote">{reading.reflection}</p>
         <p className="o-note">An AI-generated reflection based on the Cyan Dream deck.</p>
       </div>}
-      {!busy && <button className="o-action" onClick={reset}>Ask another question <Arrow/></button>}
+      <button className="o-action" onClick={reset}>Ask another question <Arrow/></button>
     </section>}
   </main>
 }
