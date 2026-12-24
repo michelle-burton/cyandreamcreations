@@ -1,0 +1,39 @@
+.analytics-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 16px;
+  color: #e2eff7;
+  background: #061321;
+  border-bottom: 1px solid #efd49e45;
+  font: 14px/1.45 system-ui, sans-serif;
+  text-align: center;
+}
+.analytics-choice a {
+  display: inline;
+  color: #afefff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.analytics-choice button, .analytics-settings {
+  min-height: 42px;
+  min-width: 96px;
+  border: 1px solid #efd49e99;
+  border-radius: 24px;
+  background: #0c2233;
+  color: #fff3d9;
+  font: 500 14px system-ui, sans-serif;
+  padding: 0 18px;
+  cursor: pointer;
+}
+.analytics-choice button + button { margin-left: 6px; }
+.analytics-choice button:hover, .analytics-settings:hover { background: #154258; }
+body[data-state]:has(.analytics-choice) {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+}
+body[data-state] > .analytics-choice { flex: none; }
+body[data-state] > .analytics-choice + main { height: auto; flex: 1 0 0; }

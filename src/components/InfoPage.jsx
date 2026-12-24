@@ -1,3 +1,4 @@
+import { analyticsPreferences } from '../analytics.js'
 import ContactForm from './ContactForm.jsx'
 
 const pages = {
@@ -27,13 +28,14 @@ const pages = {
   privacy: {
     kicker: 'Handled With Care',
     title: 'Privacy',
-    intro: 'This notice explains the information Cyan Dream Creations uses to operate the shop and communicate with you.',
+    intro: 'This notice explains the information Cyan Dream Creations uses to run the Oracle and shop and communicate with you.',
     sections: [
       ['Information you provide', 'We receive the contact, shipping, and order information you submit at checkout or when you contact us. If you join the Dream List, we receive the email address you submit and record your confirmation.'],
       ['Payments', 'Card information is entered into Square’s secure payment form and processed by Square. Cyan Dream Creations does not receive or store your complete card number.'],
       ['How information is used', 'We use your information to process and fulfill orders, provide customer service, send order and shipping notices, prevent misuse, and—only after confirmation—send Dream List communications.'],
       ['Service providers', 'The shop relies on service providers including Square for payments, Resend for transactional and subscription email, Vercel for website hosting, and Cloudflare for domain and email routing services. These providers process information as needed to deliver their services.'],
       ['Your choices', 'You may unsubscribe from Dream List messages using the unsubscribe option in those emails. You may also contact us to ask about, correct, or request deletion of personal information we maintain, subject to records we must retain for tax, accounting, fraud-prevention, or legal purposes.'],
+      ['Google Analytics', 'With your permission, Google Analytics uses cookies to measure visits, scrolling, Four Houses views and completed readings. We keep your question, cards and reading out of Analytics. This browser remembers your choice. You can change it here at any time.'],
       ['Local storage', 'The website may store the contents of your shopping cart in your browser so your selections remain available while you shop.'],
     ],
   },
@@ -81,6 +83,9 @@ function InfoPage({ page }) {
               <section key={title}>
                 <h2>{title}</h2>
                 <p>{body}</p>
+                {title === 'Google Analytics' && (
+                  <button type="button" className="analytics-settings" onClick={analyticsPreferences}>Analytics preferences</button>
+                )}
               </section>
             ))}
             {page === 'contact' && <ContactForm />}

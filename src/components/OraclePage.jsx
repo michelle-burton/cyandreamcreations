@@ -1,3 +1,4 @@
+import { readingCompleted } from '../analytics.js'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { cards } from './oracleDeck.js'
@@ -97,6 +98,7 @@ export default function OraclePage() {
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Please try your reading again.')
       setReading(result)
+      readingCompleted()
     } catch (reason) {
       setError(reason.name === 'TimeoutError' ? 'Your reading took too long. Try again with the same three cards.' : reason.message)
     } finally {

@@ -1,3 +1,4 @@
+import { housesViewed } from '../analytics.js'
 import { cards } from '../components/oracleDeck.js'
 
 // Keep links from the original hash-based shop, including newsletter confirmations.
@@ -212,6 +213,7 @@ function reveal(throughLight = false) {
   stage.style.setProperty('--wash', throughLight ? 1 : 0);
   history.replaceState(null, '', '/' + location.search + '#houses');
   show('reveal');
+  housesViewed();
   if (!throughLight) film.pause();
   explore('map',0);
 }
