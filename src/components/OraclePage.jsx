@@ -4,6 +4,7 @@ import { cards } from './oracleDeck.js'
 import CardReveal from './CardReveal.jsx'
 import Eclipse from './Eclipse.jsx'
 import './OraclePage.css'
+import OracleReading from './OracleReading.jsx'
 
 const positions = ['What shaped this', 'What is present', 'What is emerging']
 
@@ -159,31 +160,11 @@ export default function OraclePage() {
 
     {(stage === 'waiting' || reading) && <Eclipse cards={selected} heading={heading} origins={origins} ready={!!reading}/>}
 
-    {stage === 'reading' && <section className="o-results">
-      <div className="o-kicker">The Cyan Dream Oracle</div>
-      <h1 ref={heading} tabIndex="-1" aria-live="polite">{reading?.title || 'Your three cards'}</h1>
-      <p className="o-quote">{question}</p>
-      {error && <div role="alert"><p>{error}</p><button className="o-action" onClick={interpret}>Try again with these cards</button></div>}
-      <div className="o-cards">
-        {selected.map((card,i)=><article key={card.numeral}>
-          <p className="o-position">{positions[i]}</p>
-          <img src={card.art} alt={card.name+' Oracle card'}/>
-          <h2>{card.name}</h2>
-          <p className="o-house">{card.house}</p>
-          <p>{card.message}</p>
-          <details><summary>Reflect on this card</summary><p>{card.reflection}</p><p>{card.invitation}</p></details>
-        </article>)}
-      </div>
-      {reading && <div className="o-story">
-        <h2>How the cards connect</h2>
-        <p>{reading.reading}</p>
-        <h2>A small invitation</h2>
-        <p>{reading.invitation}</p>
-        <h2>A question to carry</h2>
-        <p className="o-quote">{reading.reflection}</p>
-        <p className="o-note">An AI-generated reflection based on the Cyan Dream deck.</p>
-      </div>}
+    {stage === 'reading' && <OracleReading
+      heading={heading} question={question} cards={selected} positions={positions}
+      reading={reading} error={error} onRetry={interpret}
+    >
       <button className="o-action" onClick={reset}>Ask another question <Arrow/></button>
-    </section>}
+    </OracleReading>}
   </main>
 }
