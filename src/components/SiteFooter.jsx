@@ -77,12 +77,9 @@ function SiteFooter({ showSignup = true, sectionBase = '' }) {
       {showSignup && <section className="signup-section" id="join" aria-labelledby="signup-title">
         <div className="container-xl">
           <div className={`signup-frame text-center${signupStatus ? ` signup-frame-${signupStatus.type}` : ''}`}>
-            <div className="signup-star" aria-hidden="true">✦</div>
-            <p className="section-kicker">The Dream List</p>
-            <h2 id="signup-title">Stay Close to What Is Emerging</h2>
+            <h2 id="signup-title">The Dream List</h2>
             <p className="signup-copy">
-              New sun catchers, Oracle updates, and quiet notes from the world
-              of Cyan Dream—sent with intention.
+              New sun catchers, Oracle updates, and occasional notes from the studio.
             </p>
 
             {(!signupStatus || signupStatus.type === 'error') && <form className="signup-form" onSubmit={handleSubmit}>
@@ -136,7 +133,7 @@ function SiteFooter({ showSignup = true, sectionBase = '' }) {
           <div className="row gy-4 align-items-center">
             <div className="col-lg-4 text-center text-lg-start">
               <a className="brand-mark footer-brand" href={sectionHref('#top')}>
-                <span className="brand-name">Cyan Dream</span>
+                <span className="brand-name">Cyan <em>Dream</em></span>
                 <span className="brand-subtitle">Creations</span>
               </a>
             </div>
@@ -144,8 +141,8 @@ function SiteFooter({ showSignup = true, sectionBase = '' }) {
             <div className="col-lg-4">
               <nav aria-label="Footer navigation">
                 <ul className="footer-links">
-                  <li><a href={sectionHref('#shop')}>Sun Catchers</a></li>
-                  <li><a href={sectionHref('#story')}>The Dream</a></li>
+                  <li><a href={sectionHref('#shop')}>Collection</a></li>
+                  <li><a href={sectionHref('#story')}>Our Story</a></li>
                   <li><a href="/">The Oracle</a></li>
                 </ul>
               </nav>

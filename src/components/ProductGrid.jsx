@@ -1,38 +1,34 @@
+import { useState } from 'react'
 import products, { applyProductAvailability } from '../data/products.js'
 import ProductCard from './ProductCard.jsx'
-import floralSpray from '../assets/floral-spray-extracted-v1.png'
 
-function ProductGrid({ onQuickView, availability, featured = false }) {
-  const liveProducts = products.map((product) => applyProductAvailability(product, availability))
-  const visibleProducts = liveProducts
+const houses = ['All pieces', 'Sun', 'Moon', 'Creation', 'Void']
+const firstRow = ['solar-radiance', 'midnight-wings', 'best-friends-light']
+const collection = [...products].sort((a, b) => order(a) - order(b))
 
+function order(product) {
+  return firstRow.includes(product.id) ? firstRow.indexOf(product.id) : firstRow.length
+}
+
+function ProductGrid({ onQuickView, availability }) {
+  const [house, setHouse] = useState(houses[0])
+  const pieces = collection.filter(product => house === houses[0] || product.house === house)
   return (
-    <section className={`products-section${featured ? ' products-featured' : ''}`} id={featured ? 'featured' : 'shop'} aria-labelledby={featured ? 'featured-title' : 'products-title'}>
-      {featured && (
-        <>
-          <img className="section-botanical section-botanical-left" src={floralSpray} alt="" aria-hidden="true" />
-          <img className="section-botanical section-botanical-right" src={floralSpray} alt="" aria-hidden="true" />
-        </>
-      )}
-      <div className="container-xl">
-        <header className="section-heading text-center">
-          <div className="celestial-divider mx-auto" aria-hidden="true">
-            <span />
-            <b>✦</b>
-            <span />
-          </div>
-          <p className="section-kicker">{featured ? 'A Featured Light' : 'Sun Catchers'}</p>
-          <h2 id={featured ? 'featured-title' : 'products-title'}>{featured ? 'Created to Catch the Light' : 'Made for Moments of Wonder'}</h2>
-        </header>
-
-        <div className="row g-4">
-          {visibleProducts.map((product) => (
-            <div className="col-12 col-md-6 col-xl-4" key={product.id}>
-              <ProductCard product={product} onQuickView={onQuickView} />
-            </div>
-          ))}
-        </div>
-        {!featured && <a className="section-home-link" href="#top">Return Home <span aria-hidden="true">✦</span></a>}
+    <section className="collection" id="shop" aria-labelledby="collection-title">
+      <h2 id="collection-title">The Collection</h2>
+      <div className="house-filters" role="group" aria-label="Filter by House">
+        {houses.map(label =>
+          <button type="button" key={label} aria-pressed={house === label} onClick={() => setHouse(label)}>
+            {label !== houses[0] && <span aria-hidden="true" className={'sigil sigil-' + label.toLowerCase()} />}
+            {label}
+          </button>
+        )}
+      </div>
+      <p className="visually-hidden" role="status">{pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'} shown</p>
+      <div className="collection-gallery">
+        {pieces.map(product => (
+          <ProductCard key={product.id} product={applyProductAvailability(product, availability)} onQuickView={onQuickView} />
+        ))}
       </div>
     </section>
   )

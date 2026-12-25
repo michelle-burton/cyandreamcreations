@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import heroSuncatcher from './assets/hero-radiance-wide-v1.png'
-import floralCorner from './assets/floral-corner-extracted-v1.png'
+import CollectionHero from './components/CollectionHero.jsx'
+import './collection.css'
 import { applyProductAvailability, findProduct, isPurchasable } from './data/products.js'
 import ProductGrid from './components/ProductGrid.jsx'
 import ProductDetail from './components/ProductDetail.jsx'
@@ -76,10 +76,10 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const sectionRoutes = new Set(['#top', '#join'])
+    const sectionRoutes = new Set(['#top', '#join', '#shop'])
     if (sectionRoutes.has(route)) {
       window.requestAnimationFrame(() => {
-        document.getElementById(route.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        document.getElementById(route.slice(1))?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
       })
       return
     }
@@ -206,18 +206,19 @@ function App() {
     <div className="site-shell">
       <div className="site-top-frame">
       <header className="site-header">
-        <img className="header-botanical" src={floralCorner} alt="" aria-hidden="true" />
         <nav className="navbar navbar-expand-lg" aria-label="Main navigation">
           <div className="container-xl">
             <a className="brand-mark" href={sectionHref('#top')} aria-label="Cyan Dream Creations home" onClick={closeMobileMenu}>
-              <span className="brand-name">Cyan Dream</span>
+              <span className="brand-name">Cyan <em>Dream</em></span>
               <span className="brand-subtitle">Creations</span>
             </a>
 
             <div className="d-flex align-items-center gap-2 order-lg-3">
               <button className="cart-link" type="button" onClick={() => setIsCartOpen(true)} aria-label={`Shopping cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}>
-                <span aria-hidden="true">♢</span>
-                <span className="d-none d-sm-inline">Cart</span>
+                <svg aria-hidden="true" width="23" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.4">
+                  <path d="M4 7h16l2 17H2L4 7ZM8 10V6a4 4 0 0 1 8 0v4" />
+                </svg>
+                <span>Bag</span>
                 <span>({cartCount})</span>
               </button>
 
@@ -239,13 +240,13 @@ function App() {
             <div className="collapse navbar-collapse order-lg-2" id="mainMenu">
               <ul className="navbar-nav mx-auto align-items-lg-center">
                 <li className="nav-item">
-                  <a className="nav-link" href={sectionHref('#shop')} onClick={closeMobileMenu}>Sun Catchers</a>
+                  <a className="nav-link" aria-current={!isStory && !infoPage && !isShippingAdmin && !isThankYou ? 'page' : undefined} href={sectionHref('#shop')} onClick={closeMobileMenu}>Collection</a>
                 </li>
                 <li className="nav-item">
-                  <a className="nav-link" href={sectionHref('#story')} onClick={closeMobileMenu}>The Dream</a>
+                  <a className="nav-link" aria-current={isStory ? 'page' : undefined} href={sectionHref('#story')} onClick={closeMobileMenu}>Our Story</a>
                 </li>
                 <li className="nav-item">
-                  <a className="nav-link" href="/" onClick={closeMobileMenu}>The Oracle</a>
+                  <a className="nav-link" href="/" onClick={closeMobileMenu}>The Oracle <span aria-hidden="true">↗</span></a>
                 </li>
               </ul>
             </div>
@@ -261,66 +262,19 @@ function App() {
         <ProductDetail product={activeProduct} onAddToCart={addToCart} />
       ) : infoPage ? (
         <InfoPage page={infoPage} />
-      ) : isShop ? (
-        <main id="top"><ProductGrid onQuickView={setQuickViewProduct} availability={availability} /></main>
       ) : isStory ? (
         <main id="top"><StorySection /><QuantumPomSection /></main>
       ) : (
       <main id="top">
-        <section className="hero-section" aria-labelledby="hero-title">
-          <div className="container-xl">
-            <div className="hero-frame">
-              <img className="hero-botanical hero-botanical-bottom-left" src={floralCorner} alt="" aria-hidden="true" />
-              <span className="hero-flourish hero-flourish-left" aria-hidden="true">✦</span>
-              <span className="hero-flourish hero-flourish-right" aria-hidden="true">✦</span>
-
-              <div className="row g-0 align-items-stretch">
-                <div className="col-lg-6 order-1">
-                  <div className="hero-copy">
-                    <div className="celestial-divider" aria-hidden="true">
-                      <span />
-                      <b>✦</b>
-                      <span />
-                    </div>
-
-                    <h1 id="hero-title">Catch the light.<br />Carry the magic.</h1>
-                    <p>
-                      Handmade sun catchers for<br />
-                      color, wonder, and intention.
-                    </p>
-
-                    <a className="dream-button" href="#shop">
-                      <span aria-hidden="true">✦</span>
-                      Shop Sun Catchers
-                      <span aria-hidden="true">✦</span>
-                    </a>
-                  </div>
-                </div>
-
-                <div className="col-lg-6 order-2">
-                  <figure className="hero-image-wrap">
-                    <img
-                      src={heroSuncatcher}
-                      className="hero-image"
-                      alt="The Radiance Within sun catcher hanging in a dark window and casting prismatic light across a warm wall"
-                    />
-                    <figcaption className="visually-hidden">
-                      The Radiance Within sun catcher in afternoon window light.
-                    </figcaption>
-                  </figure>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-        <ProductGrid onQuickView={setQuickViewProduct} availability={availability} featured />
+        <CollectionHero />
+        <ProductGrid onQuickView={setQuickViewProduct} availability={availability} />
         <HomePathways />
       </main>
       )}
       </div>
 
       <SiteFooter
-        showSignup={!isThankYou && !isShippingAdmin && !activeProduct && !infoPage && !isShop && !isStory}
+        showSignup={!isThankYou && !isShippingAdmin && !activeProduct && !infoPage && !isStory}
         sectionBase={isThankYou ? '/shop' : ''}
       />
       {liveQuickViewProduct && (
