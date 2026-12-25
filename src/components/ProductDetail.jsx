@@ -1,76 +1,78 @@
-import { formatPrice, isPurchasable } from '../data/products.js'
-import ProductMediaGallery from './ProductMediaGallery.jsx'
-import ProductStatus from './ProductStatus.jsx'
+import { useState } from 'react'
+import { formatPrice, getProductStatus, isPurchasable } from '../data/products.js'
+import { pieceStories } from '../data/pieceStories.js'
+import { cards, houseLight } from './oracleDeck.js'
+import PieceGallery from './PieceGallery.jsx'
+import './ProductDetail.css'
 
-function ProductDetail({ product, onAddToCart }) {
-  const canPurchase = isPurchasable(product)
-
+function PieceReflection({ story, card, landscape }) {
+  const [revealed, setRevealed] = useState(false)
   return (
-    <main className="product-detail-page" id="top">
-      <div className="container-xl">
-        <nav className="product-breadcrumb" aria-label="Breadcrumb">
-          <a href="#shop">Sun Catchers</a><span aria-hidden="true">✦</span><span>{product.name}</span>
-        </nav>
-
-        <section className="product-detail-purchase" aria-labelledby="product-detail-title">
-          <div className="row g-4 g-xl-5 align-items-start">
-            <div className="col-lg-7">
-              <ProductMediaGallery product={product} variant="detail" />
-            </div>
-
-            <div className="col-lg-5 detail-purchase-copy">
-              <p className={`house-label house-${product.house.toLowerCase()}`}>
-                <span aria-hidden="true">{product.houseSymbol}</span> House of the {product.house}
-              </p>
-              <ProductStatus product={product} showMessage={!canPurchase} />
-              <h1 id="product-detail-title">{product.name}</h1>
-              <div className="product-divider" aria-hidden="true">✦</div>
-              <p className="quick-view-price">{formatPrice(product.price)}</p>
-              <p className="quick-view-description">{product.shortDescription}</p>
-              {product.meaning && <p className="product-meaning">{product.meaning}</p>}
-              <ul className="product-facts">
-                {product.details.map((detail) => <li key={detail}>{detail}</li>)}
-              </ul>
-              {canPurchase && (
-                <div className="single-availability">
-                  <span>Quantity selected in secure checkout</span>
-                  <strong>In stock</strong>
-                </div>
-              )}
-              <button className="add-cart-button" type="button" onClick={() => onAddToCart(product, 1)} disabled={!canPurchase}>
-                <span aria-hidden="true">✦</span> {canPurchase ? product.checkoutUrl ? 'Buy Now' : 'Add to Cart' : product.status === 'sold-out' ? 'Sold Out' : 'Not Yet Available'} <span aria-hidden="true">✦</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {product.story && (
-          <section className="product-lore" aria-labelledby="product-story-title">
-            <div className="row g-0">
-              <div className="col-lg-3 lore-emblem" aria-hidden="true">
-                <div className={`house-emblem house-emblem-${product.house.toLowerCase()}`}><span>{product.houseSymbol}</span></div>
-              </div>
-              <div className="col-lg-6 lore-story">
-                <p className="section-kicker">The House of the {product.house}</p>
-                <h2 id="product-story-title">{product.storyTitle || `The Story of ${product.name}`}</h2>
-                {product.story.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-              </div>
-              <aside className="col-lg-3 lore-summary" aria-label={`${product.house} House meaning`}>
-                <dl>
-                  {product.guidingWord && <div><dt>Guiding Word</dt><dd><em>{product.guidingWord}</em></dd></div>}
-                  <div><dt>Energy</dt><dd>{product.lore.energy}</dd></div>
-                  <div><dt>Motion</dt><dd>{product.lore.motion}</dd></div>
-                  <div><dt>Gift</dt><dd>{product.lore.gift}</dd></div>
-                  <div><dt>Question to Carry</dt><dd><em>{product.lore.question}</em></dd></div>
-                </dl>
-              </aside>
-            </div>
-            <a className="explore-house-link" href="/">Explore the Oracle <span aria-hidden="true">✦</span></a>
-          </section>
-        )}
+    <section className="piece-reflection" aria-labelledby="reflection-title"
+      style={{ '--landscape': `url("${landscape}")`, '--aura': houseLight[card.house] }}>
+      <div className="piece-words">
+        <div className="piece-eyebrow">A question from {card.house.replace('House of ', '')}</div>
+        <h2 id="reflection-title">{story.question}</h2>
+        <div className="piece-message" aria-live="polite" aria-atomic="true">
+          <p hidden={revealed}>{story.story}</p>
+          <p hidden={!revealed}><q>{card.message}</q> {story.prompt}</p>
+        </div>
+        <a className="piece-oracle" href="/">Enter the Oracle
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4M5 4h15v15" /></svg>
+        </a>
       </div>
-    </main>
+      <button className="piece-card" type="button" aria-pressed={revealed}
+        aria-label={`${card.name} · ${revealed ? 'Return to the story' : 'Reveal the message'}`} onClick={() => setRevealed(!revealed)}>
+        <span><img src={card.art} alt={`${card.numeral} · ${card.name}`} width="750" height="1050" /></span>
+        <small>{revealed ? 'Return to the story' : 'Reveal the message'}</small>
+      </button>
+    </section>
   )
 }
 
-export default ProductDetail
+export default function ProductDetail({ product, onAddToCart }) {
+  const story = pieceStories[product.id]
+  const card = cards.find(entry => entry.name === story?.card)
+  const house = product.house.toLowerCase()
+  const icon = new URL(`../assets/pieces/${house}-icon.webp`, import.meta.url).href
+  const landscape = new URL(`../assets/pieces/${house}.webp`, import.meta.url).href
+  const name = product.name.replace(/ Sun Catcher$/, '')
+  const split = name.lastIndexOf(' ')
+  const canPurchase = isPurchasable(product)
+  const status = getProductStatus(product)
+
+  return (
+    <main className="product-detail-page piece-detail" id="top" data-house={house}>
+      <section className="piece-main" aria-labelledby="product-detail-title">
+        <PieceGallery product={product} />
+        <div className="piece-buy">
+          <div className="piece-eyebrow"><img src={icon} alt="" />{card?.house ?? product.house}</div>
+          <h1 id="product-detail-title">
+            {split > 0 ? <>{name.slice(0, split)} <em>{name.slice(split + 1)}</em></> : name}
+            <span>Sun catcher</span>
+          </h1>
+          <div className="piece-price">
+            <b>{formatPrice(product.price)}</b>
+            <span>{canPurchase ? 'Handmade · One of a kind' : status.message}</span>
+          </div>
+          <p className="piece-intro">{story?.intro ?? product.shortDescription}</p>
+          <button className="piece-add" type="button" onClick={() => onAddToCart(product)} disabled={!canPurchase}>
+            {canPurchase && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1.6 14H3.4L5 7zM9 9V5a3 3 0 0 1 6 0v4" /></svg>}
+            {canPurchase ? 'Add to bag' : status.label}
+          </button>
+          <details>
+            <summary>{product.id === 'radiance-within' ? 'Materials & dimensions' : 'Materials & details'}</summary>
+            <ul>{product.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
+          </details>
+          <details>
+            <summary>Shipping &amp; returns</summary>
+            <p>U.S. shipping is $9.95. Ready-to-ship pieces usually mail within 1–3 business days.
+              For returns, contact us within 14 days of delivery.</p>
+            <p><a href="#shipping">Shipping details</a> · <a href="#returns">Return policy</a></p>
+          </details>
+        </div>
+      </section>
+      {card && <PieceReflection story={story} card={card} landscape={landscape} />}
+    </main>
+  )
+}

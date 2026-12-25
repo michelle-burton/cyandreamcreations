@@ -29,12 +29,6 @@ import circlesOfDreamsTwo from '../assets/products/circles-of-dreams/circles-of-
 import circlesOfDreamsThree from '../assets/products/circles-of-dreams/circles-of-dreams-03.jpg'
 import circlesOfDreamsVideo from '../assets/products/circles-of-dreams/circles-of-dreams-video.mp4'
 
-const radianceStory = [
-  'Radiance Within belongs to the House of the Sun—the realm of presence, courage, warmth, and the light that asks to be seen. The Sun does not wait for certainty before it rises. It illuminates what is already here and invites us to meet ourselves with the same openness.',
-  'At the crown of this piece, a radiant sun rests within the curve of a crescent moon. Together, they offer a gentle reminder that reflection and expression are not opposites. The quiet inner self gives meaning to the light we share, while the courage to be visible allows that inner truth to take form.',
-  'Hung near a window, its clear crystals and iridescent prisms gather passing sunlight and release it as small, shifting colors. Let it mark a place where you create, begin again, or remember the light that belongs to you. Carry the question of the Sun: How do I shine?',
-]
-
 const products = [
   {
     id: 'radiance-within',
@@ -44,7 +38,6 @@ const products = [
     price: 42,
     house: 'Sun',
     houseSymbol: '☀',
-    guidingWord: 'Illuminate',
     shortDescription: 'A one-of-a-kind celestial sun catcher with antique-gold-toned metalwork, clear faceted crystals, and iridescent prisms that scatter shifting light throughout your space.',
     meaning: 'Created as a reminder of the radiance you already carry.',
     image: radianceAtmospheric,
@@ -61,19 +54,12 @@ const products = [
     videoPoster: radianceAtmospheric,
     details: [
       'Handmade and one of a kind',
+      'Antique gold-toned metalwork, clear faceted crystals and iridescent prisms',
       'Approximately 16 inches overall',
       '4-inch hanging chain',
       'Approximately 4 inches wide',
       'Ready to hang',
     ],
-    storyTitle: 'The Story of Radiance Within',
-    story: radianceStory,
-    lore: {
-      energy: 'Presence',
-      motion: 'Radiates outward',
-      gift: 'The courage to exist out loud',
-      question: 'How do I shine?',
-    },
   },
   {
     id: 'solar-radiance',
@@ -96,7 +82,13 @@ const products = [
     videoLabel: 'See the catcher in motion',
     videoSrc: solarVideo,
     videoPoster: solarHero,
-    details: ['Handmade', 'Ready to hang', 'One of a kind'],
+    details: [
+      'Handmade and one of a kind',
+      'Two crystal-wrapped gold-toned hoops',
+      'Iridescent heart and colorful faceted accents',
+      'Clear hanging crystal drops',
+      'Ready to hang',
+    ],
   },
   {
     id: 'best-friends-light',

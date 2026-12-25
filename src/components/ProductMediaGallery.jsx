@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function ProductMediaGallery({ product, variant = 'quick' }) {
+function ProductMediaGallery({ product }) {
   const [selectedMedia, setSelectedMedia] = useState({ type: 'image', index: 0 })
   const gallery = product.gallery.length >= 4
     ? product.gallery.slice(0, 4)
@@ -8,8 +8,8 @@ function ProductMediaGallery({ product, variant = 'quick' }) {
   const selectedImage = selectedMedia.type === 'image' ? gallery[selectedMedia.index] : null
 
   return (
-    <div className={`product-media-gallery product-media-${variant}`}>
-      <div className={variant === 'detail' ? 'detail-main-image' : 'quick-view-image-wrap'}>
+    <div className="product-media-gallery product-media-quick">
+      <div className="quick-view-image-wrap">
         {selectedImage ? (
           <img
             src={selectedImage.src}

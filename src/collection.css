@@ -118,19 +118,22 @@
 .sigil-creation::after { inset: 20% 13%; transform:rotate(180deg); }
 .sigil-void::before { inset: 9%; background: #01020a; border: .08em solid #ece4ff; box-shadow: 0 0 .35em .1em #674aff, inset 0 0 .18em #957dff; }
 .collection-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3.4vw 1.45vw; }
-.collection-piece button {
+.piece-portrait {
   display: block; position: relative; width: 100%; padding: 0; border: 0;
   background: #071124; color: inherit; aspect-ratio: 3/4; overflow: hidden;
 }
+.piece-portrait a { display: block; height: 100%; }
+.site-shell .collection .piece-portrait a:focus-visible { outline-offset: -4px; }
 .collection-piece img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .7s; }
 .piece-preview, .piece-status {
   position: absolute; color: #fff4db; padding: .55rem 1.2rem; background: #030c1ad9;
   font: 400 16px/1.4 var(--ui); border-radius: 30px;
 }
 .piece-status { top: 1rem; right: 1rem; }
-.piece-preview { left: 50%; bottom: 5%; transform: translateX(-50%); opacity: 0; transition: opacity .25s; }
-.collection-piece button:is(:hover,:focus-visible) .piece-preview { opacity: 1; }
-.collection-piece button:hover img { transform: scale(1.025); }
+.piece-preview { border: 1px solid #ffecca55; min-height: 44px; left: 50%; bottom: 5%; transform: translateX(-50%); opacity: 0; transition: opacity .25s; }
+.piece-portrait:is(:hover,:focus-within) .piece-preview { opacity: 1; }
+@media (hover: none) { .piece-preview { opacity: 1; } }
+.piece-portrait:hover img { transform: scale(1.025); }
 .collection-piece h3 {
   display: flex; align-items: baseline; justify-content: space-between; gap: .4em;
   margin: .44em .2em 0; color: inherit; font: 500 clamp(22px,2.4vw,41px)/1.1 var(--book);
@@ -187,7 +190,7 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .collection-piece img, .piece-preview, .lake-copy a { transition: none; }
-  .collection-piece button:hover img { transform: none; }
+  .piece-portrait:hover img { transform: none; }
   html { scroll-behavior: auto; }
 }
 

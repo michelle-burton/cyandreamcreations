@@ -259,7 +259,7 @@ function App() {
       ) : isShippingAdmin ? (
         <ShippingAdmin />
       ) : activeProduct ? (
-        <ProductDetail product={activeProduct} onAddToCart={addToCart} />
+        <ProductDetail key={activeProduct.id} product={activeProduct} onAddToCart={addToCart} />
       ) : infoPage ? (
         <InfoPage page={infoPage} />
       ) : isStory ? (
