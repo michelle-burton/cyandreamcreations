@@ -161,7 +161,7 @@ function App() {
     else if (isShippingAdmin) pageTitle = 'Shipping Notice'
     else if (infoPage) pageTitle = infoTitles[infoPage]
     else if (isShop) pageTitle = 'Sun Catchers'
-    else if (isStory) pageTitle = 'The Dream'
+    else if (isStory) pageTitle = 'Our Story'
     document.title = `${pageTitle} | Cyan Dream Creations`
   }, [activeProduct, infoPage, isShippingAdmin, isShop, isStory, isThankYou])
   const handleCheckout = async () => {
